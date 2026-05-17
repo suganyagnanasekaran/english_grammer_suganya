@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EnglishMaster Pro — Learn English with AI</title>
+  <meta name="description" content="Master English grammar and pronunciation with AI-powered lessons, UK/US voice comparison, and real-time feedback."/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    .hero { padding: 36px 16px 24px; text-align: center; }
+    .hero-logo { font-size: 42px; margin-bottom: 10px; animation: float 3s ease-in-out infinite; display: inline-block; }
+    .hero-title { font-size: clamp(26px, 6vw, 38px); font-weight: 900; line-height: 1.15; margin-bottom: 10px; }
+    .hero-title span { background: linear-gradient(135deg, var(--purple-light), var(--cyan-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-sub { color: var(--text-secondary); font-size: 15px; max-width: 340px; margin: 0 auto 20px; }
+    .streak-bar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 28px; }
+    .streak-badge { display: flex; align-items: center; gap: 6px; padding: 8px 18px; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); border-radius: 100px; font-weight: 800; font-size: 15px; color: var(--amber); }
+    .streak-badge svg { width: 18px; height: 18px; }
+    .xp-chip { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3); border-radius: 100px; font-weight: 700; font-size: 14px; color: var(--purple-light); }
+    .coins-chip { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.3); border-radius: 100px; font-weight: 700; font-size: 14px; color: var(--cyan-light); }
+    .section { padding: 0 16px 24px; }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .quick-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: var(--transition-bounce); position: relative; overflow: hidden; text-decoration: none; }
+    .quick-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent, rgba(255,255,255,0.03)); }
+    .quick-card:hover { transform: translateY(-4px) scale(1.02); border-color: rgba(255,255,255,0.22); }
+    .quick-card .card-icon { font-size: 26px; }
+    .quick-card .card-title { font-size: 14px; font-weight: 800; }
+    .quick-card .card-desc { font-size: 12px; color: var(--text-secondary); }
+    .quick-card.purple { box-shadow: 0 4px 20px var(--purple-glow); border-color: rgba(124,58,237,0.3); }
+    .quick-card.cyan { box-shadow: 0 4px 20px var(--cyan-glow); border-color: rgba(6,182,212,0.3); }
+    .quick-card.pink { box-shadow: 0 4px 20px var(--pink-glow); border-color: rgba(236,72,153,0.3); }
+    .quick-card.amber { box-shadow: 0 4px 20px var(--amber-glow); border-color: rgba(245,158,11,0.3); }
+    .wod-card { background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.1)); border: 1px solid rgba(124,58,237,0.3); border-radius: var(--radius); padding: 20px; }
+    .wod-label { font-size: 11px; color: var(--purple-light); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+    .wod-word { font-size: 28px; font-weight: 900; color: var(--text-primary); }
+    .wod-level { display: inline-block; padding: 2px 8px; background: rgba(6,182,212,0.2); border-radius: 4px; font-size: 11px; color: var(--cyan-light); font-weight: 700; margin-left: 8px; vertical-align: middle; }
+    .wod-meaning { color: var(--text-secondary); font-size: 14px; margin: 6px 0; }
+    .wod-example { font-size: 13px; color: var(--text-muted); font-style: italic; border-left: 2px solid var(--purple); padding-left: 10px; }
+    .continue-card { background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(168,85,247,0.1)); border: 1px solid rgba(124,58,237,0.35); border-radius: var(--radius); padding: 20px; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: var(--transition); text-decoration: none; }
+    .continue-card:hover { transform: translateY(-2px); border-color: var(--purple); }
+    .continue-icon { width: 50px; height: 50px; background: linear-gradient(135deg, var(--purple), var(--purple-light)); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .continue-info { flex: 1; }
+    .continue-title { font-size: 15px; font-weight: 800; }
+    .continue-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .continue-arrow { color: var(--purple-light); }
+    .challenge-list { display: flex; flex-direction: column; gap: 10px; }
+    .challenge-item { display: flex; align-items: center; gap: 14px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 14px 16px; cursor: pointer; transition: var(--transition); }
+    .challenge-item:hover { background: var(--bg-card-hover); }
+    .challenge-item.done { opacity: 0.6; }
+    .challenge-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--glass-border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; transition: var(--transition); }
+    .challenge-item.done .challenge-check { background: var(--green); border-color: var(--green); }
+    .challenge-title { font-size: 14px; font-weight: 700; flex: 1; }
+    .challenge-xp { font-size: 12px; color: var(--purple-light); font-weight: 700; }
+    .top-bar { padding: 16px 16px 0; display: flex; align-items: center; justify-content: space-between; }
+    .logo-text { font-size: 20px; font-weight: 900; background: linear-gradient(135deg, var(--purple-light), var(--cyan-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .notif-btn { width: 38px; height: 38px; border-radius: 10px; background: var(--glass); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); position: relative; }
+    .notif-btn:hover { background: var(--glass-strong); }
+    .notif-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: var(--pink); border-radius: 50%; }
+    .level-progress { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 16px; }
+    .level-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .level-name { font-weight: 800; font-size: 15px; }
+    .level-pct { font-size: 13px; color: var(--purple-light); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="page" id="home-page">
+    <div class="top-bar animate-on-load">
+      <div class="logo-text">✨ EnglishMaster</div>
+      <button class="notif-btn" aria-label="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </button>
+    </div>
+
+    <div class="hero animate-on-load">
+      <div class="hero-logo">🎓</div>
+      <h1 class="hero-title">Learn English<br/><span>The Smart Way</span></h1>
+      <p class="hero-sub">Grammar · Pronunciation · UK/US Voices · AI Tutor</p>
+      <div class="streak-bar">
+        <div class="streak-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span id="streak-count">7</span> Day Streak
+        </div>
+        <div class="xp-chip">⭐ <span id="xp-count">1,240</span> XP</div>
+        <div class="coins-chip">🪙 <span id="coins-count">380</span></div>
+      </div>
+    </div>
+
+    <div class="section animate-on-load">
+      <a href="learn.html" class="continue-card">
+        <div class="continue-icon">📖</div>
+        <div class="continue-info">
+          <div class="continue-title">Continue Learning</div>
+          <div class="continue-sub">Perfect Tenses — Intermediate Level</div>
+          <div style="margin-top:8px;" class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+        </div>
+        <div class="continue-arrow">›</div>
+      </a>
+    </div>
+
+    <div class="section animate-on-load">
+      <div class="section-title">Quick Access</div>
+      <div class="quick-grid">
+        <a href="quiz.html" class="quick-card purple">
+          <div class="card-icon">🧪</div>
+          <div class="card-title">Grammar Quiz</div>
+          <div class="card-desc">Test your knowledge</div>
+        </a>
+        <a href="speak.html" class="quick-card cyan">
+          <div class="card-icon">🎙️</div>
+          <div class="card-title">Pronunciation</div>
+          <div class="card-desc">UK & US voices</div>
+        </a>
+        <a href="progress.html" class="quick-card amber">
+          <div class="card-icon">📊</div>
+          <div class="card-title">My Progress</div>
+          <div class="card-desc">Track your growth</div>
+        </a>
+        <a href="profile.html" class="quick-card pink">
+          <div class="card-icon">🏆</div>
+          <div class="card-title">Achievements</div>
+          <div class="card-desc">Badges & rewards</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="section animate-on-load">
+      <div class="section-title">Word of the Day</div>
+      <div class="wod-card" id="wod-card">
+        <div class="wod-label">📅 Today's Word</div>
+        <div>
+          <span class="wod-word" id="wod-word">Eloquent</span>
+          <span class="wod-level" id="wod-level">B2</span>
+        </div>
+        <div class="wod-meaning" id="wod-meaning">Fluent or persuasive in speaking or writing</div>
+        <div class="wod-example" id="wod-example">She gave an eloquent speech that moved everyone.</div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:12px;width:fit-content;" onclick="speakWord()">🔊 Hear it</button>
+      </div>
+    </div>
+
+    <div class="section animate-on-load">
+      <div class="section-title">Daily Challenges</div>
+      <div class="challenge-list" id="challenges-list">
+        <div class="challenge-item" id="ch-grammar" onclick="completeChallenge('grammar')">
+          <div class="challenge-check" id="chk-grammar"></div>
+          <div class="challenge-title">Complete 5 grammar questions</div>
+          <div class="challenge-xp">+50 XP</div>
+        </div>
+        <div class="challenge-item" id="ch-pronunciation" onclick="completeChallenge('pronunciation')">
+          <div class="challenge-check" id="chk-pronunciation"></div>
+          <div class="challenge-title">Pronounce 3 words correctly</div>
+          <div class="challenge-xp">+40 XP</div>
+        </div>
+        <div class="challenge-item" id="ch-vocabulary" onclick="completeChallenge('vocabulary')">
+          <div class="challenge-check" id="chk-vocabulary"></div>
+          <div class="challenge-title">Learn 1 new vocabulary word</div>
+          <div class="challenge-xp">+30 XP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section animate-on-load">
+      <div class="section-title">Level Progress</div>
+      <div class="level-progress">
+        <div class="level-header">
+          <span class="level-name" id="current-level">🔷 Intermediate</span>
+          <span class="level-pct">65% to Expert</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="level-bar" style="width:65%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-muted)">
+          <span>Beginner ✅</span><span style="color:var(--purple-light);font-weight:700">Intermediate</span><span>Expert</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item active" id="nav-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="learn.html" class="nav-item" id="nav-learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      <span>Learn</span>
+    </a>
+    <a href="speak.html" class="nav-item" id="nav-speak">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      <span>Speak</span>
+    </a>
+    <a href="quiz.html" class="nav-item" id="nav-quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span>Tests</span>
+    </a>
+    <a href="progress.html" class="nav-item" id="nav-progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Progress</span>
+    </a>
+    <a href="profile.html" class="nav-item" id="nav-profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Load state
+      const state = App.state;
+      document.getElementById('streak-count').textContent = state.streak;
+      document.getElementById('xp-count').textContent = state.xp.toLocaleString();
+      document.getElementById('coins-count').textContent = state.coins;
+
+      // Word of day
+      const wod = getWordOfDay();
+      document.getElementById('wod-word').textContent = wod.word;
+      document.getElementById('wod-level').textContent = wod.level;
+      document.getElementById('wod-meaning').textContent = wod.meaning;
+      document.getElementById('wod-example').textContent = wod.example;
+
+      // Daily challenges
+      ['grammar','pronunciation','vocabulary'].forEach(key => {
+        if (state.dailyChallenges[key]) {
+          document.getElementById('ch-' + key).classList.add('done');
+          document.getElementById('chk-' + key).textContent = '✓';
+        }
+      });
+
+      // Level
+      const levels = { Beginner: 20, Intermediate: 65, Expert: 95 };
+      const lvl = state.level || 'Intermediate';
+      document.getElementById('current-level').textContent = lvl === 'Beginner' ? '🔵 Beginner' : lvl === 'Expert' ? '💎 Expert' : '🔷 Intermediate';
+      document.getElementById('level-bar').style.width = (levels[lvl] || 65) + '%';
+    });
+
+    function speakWord() {
+      const wod = getWordOfDay();
+      const utter = new SpeechSynthesisUtterance(wod.word);
+      utter.lang = 'en-US'; utter.rate = 0.85;
+      speechSynthesis.speak(utter);
+    }
+
+    function completeChallenge(key) {
+      const state = App.state;
+      if (state.dailyChallenges[key]) return;
+      state.dailyChallenges[key] = true;
+      App.saveState();
+      document.getElementById('ch-' + key).classList.add('done');
+      document.getElementById('chk-' + key).textContent = '✓';
+      const xpMap = { grammar: 50, pronunciation: 40, vocabulary: 30 };
+      App.addXP(xpMap[key]);
+      document.getElementById('xp-count').textContent = state.xp.toLocaleString();
+    }
+  </script>
+</body>
+</html>

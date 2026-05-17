@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile & Achievements — EnglishMaster Pro</title>
+  <meta name="description" content="View your profile, XP, badges, achievements, and compete on the leaderboard."/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .prof-wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .profile-hero { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.1)); border: 1px solid rgba(124,58,237,0.25); border-radius: var(--radius-lg); margin-bottom: 16px; position: relative; overflow: hidden; }
+    .profile-hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(6,182,212,0.15), transparent); pointer-events: none; }
+    .avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--cyan)); display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 12px; border: 3px solid rgba(255,255,255,0.2); box-shadow: 0 8px 30px var(--purple-glow); }
+    .prof-name { font-size: 22px; font-weight: 900; }
+    .prof-level { font-size: 13px; color: var(--purple-light); font-weight: 700; margin-top: 2px; }
+    .prof-stats { display: flex; justify-content: center; gap: 24px; margin-top: 16px; }
+    .ps { text-align: center; }
+    .ps-val { font-size: 20px; font-weight: 900; }
+    .ps-label { font-size: 11px; color: var(--text-secondary); }
+    .xp-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+    .xp-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .xp-title { font-size: 14px; font-weight: 800; }
+    .xp-next { font-size: 12px; color: var(--text-muted); }
+    .badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .badge-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 16px; text-align: center; transition: var(--transition-bounce); }
+    .badge-card:hover { transform: translateY(-4px) scale(1.02); }
+    .badge-card.locked { opacity: 0.4; }
+    .badge-icon { font-size: 32px; margin-bottom: 6px; display: block; }
+    .badge-card.locked .badge-icon { filter: grayscale(1); }
+    .badge-name { font-size: 12px; font-weight: 800; }
+    .badge-desc { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .lb-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+    .lb-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--glass-border); transition: var(--transition); }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row.me { background: rgba(124,58,237,0.1); border-radius: var(--radius-sm); padding: 10px 12px; border-bottom: none; margin: 2px 0; }
+    .lb-rank { width: 28px; text-align: center; font-weight: 900; font-size: 15px; }
+    .lb-rank.gold { color: #fbbf24; }
+    .lb-rank.silver { color: #94a3b8; }
+    .lb-rank.bronze { color: #d97706; }
+    .lb-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .lb-name { flex: 1; font-weight: 700; font-size: 14px; }
+    .lb-xp { font-weight: 800; font-size: 14px; color: var(--purple-light); }
+    .challenges-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 20px; }
+    .ch-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--glass-border); }
+    .ch-item:last-child { border-bottom: none; }
+    .ch-check { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--glass-border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+    .ch-check.done { background: var(--green); border-color: var(--green); color: white; }
+    .ch-info { flex: 1; }
+    .ch-title { font-size: 13px; font-weight: 700; }
+    .ch-sub { font-size: 11px; color: var(--text-muted); }
+    .ch-reward { font-size: 12px; font-weight: 800; color: var(--amber); }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <div class="container">
+      <div><div class="page-title">👤 Profile</div><div class="page-subtitle">Achievements & Rewards</div></div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="prof-wrap">
+
+      <!-- Profile Hero -->
+      <div class="profile-hero animate-on-load">
+        <div class="avatar">🎓</div>
+        <div class="prof-name">English Learner</div>
+        <div class="prof-level">🔷 Intermediate • Level 12</div>
+        <div class="prof-stats">
+          <div class="ps"><div class="ps-val" style="color:var(--purple-light)" id="p-xp">1,240</div><div class="ps-label">XP</div></div>
+          <div class="ps"><div class="ps-val" style="color:var(--amber)" id="p-coins">380</div><div class="ps-label">Coins</div></div>
+          <div class="ps"><div class="ps-val" style="color:var(--cyan-light)" id="p-streak">7</div><div class="ps-label">Streak</div></div>
+          <div class="ps"><div class="ps-val" style="color:var(--green)" id="p-badges">3</div><div class="ps-label">Badges</div></div>
+        </div>
+      </div>
+
+      <!-- XP Progress -->
+      <div class="xp-card animate-on-load">
+        <div class="xp-header">
+          <div class="xp-title">⭐ XP Progress</div>
+          <div class="xp-next" id="xp-next">760 XP to Level 13</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="xp-fill" style="width:62%"></div></div>
+      </div>
+
+      <!-- Badges -->
+      <div class="section-title">🏆 Badges</div>
+      <div class="badges-grid animate-on-load" id="badges-grid"></div>
+
+      <!-- Leaderboard -->
+      <div class="section-title">🏅 Leaderboard</div>
+      <div class="lb-card animate-on-load" id="lb-card"></div>
+
+      <!-- Daily Challenges -->
+      <div class="section-title">⚡ Daily Challenges</div>
+      <div class="challenges-card animate-on-load" id="challenges"></div>
+
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span>Home</span></a>
+    <a href="learn.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span>Learn</span></a>
+    <a href="speak.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Speak</span></a>
+    <a href="quiz.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Tests</span></a>
+    <a href="progress.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Progress</span></a>
+    <a href="profile.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+  </nav>
+
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const ALL_BADGES = [
+      { id: 'first-lesson', icon: '📖', name: 'First Lesson', desc: 'Complete your first lesson' },
+      { id: 'week-streak', icon: '🔥', name: 'Week Streak', desc: '7-day learning streak' },
+      { id: 'quiz-master', icon: '🧠', name: 'Quiz Master', desc: 'Score 80%+ on a quiz' },
+      { id: 'pronunciation-pro', icon: '🎙️', name: 'Pronunciation Pro', desc: '90%+ on pronunciation' },
+      { id: 'vocab-king', icon: '👑', name: 'Vocab King', desc: 'Learn 50 new words' },
+      { id: 'speed-demon', icon: '⚡', name: 'Speed Demon', desc: 'Finish a quiz in under 60s' },
+      { id: 'voice-explorer', icon: '🗣️', name: 'Voice Explorer', desc: 'Use both UK & US voices' },
+      { id: 'perfect-score', icon: '💯', name: 'Perfect Score', desc: '100% on any quiz' },
+      { id: 'grammar-guru', icon: '✨', name: 'Grammar Guru', desc: 'Complete all grammar topics' },
+      { id: 'daily-warrior', icon: '⚔️', name: 'Daily Warrior', desc: 'Complete 7 daily challenges' },
+      { id: 'social-star', icon: '🌟', name: 'Social Star', desc: 'Reach the leaderboard top 5' },
+      { id: 'polyglot', icon: '🌍', name: 'Polyglot', desc: 'Master all levels' },
+    ];
+
+    const LEADERBOARD = [
+      { name: 'Sarah K.', emoji: '👩‍🎓', xp: 3420, bg: 'linear-gradient(135deg, #ec4899, #f472b6)' },
+      { name: 'Raj P.', emoji: '👨‍💻', xp: 2890, bg: 'linear-gradient(135deg, #3b82f6, #60a5fa)' },
+      { name: 'Emma W.', emoji: '👩‍🏫', xp: 2540, bg: 'linear-gradient(135deg, #10b981, #34d399)' },
+      { name: 'You', emoji: '🎓', xp: 0, bg: 'linear-gradient(135deg, var(--purple), var(--purple-light))' },
+      { name: 'Carlos M.', emoji: '👨‍🎨', xp: 1180, bg: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
+      { name: 'Aiko T.', emoji: '👩‍🔬', xp: 1050, bg: 'linear-gradient(135deg, #ef4444, #f87171)' },
+      { name: 'James B.', emoji: '🧑‍💼', xp: 920, bg: 'linear-gradient(135deg, #8b5cf6, #a78bfa)' },
+      { name: 'Fatima A.', emoji: '👩‍⚕️', xp: 810, bg: 'linear-gradient(135deg, #06b6d4, #22d3ee)' },
+    ];
+
+    const DAILY_CH = [
+      { title: 'Complete 5 grammar tests', sub: 'Any quiz type counts', reward: '50 XP', done: false },
+      { title: 'Pronounce 20 words', sub: 'Score 70%+ each', reward: '80 XP', done: false },
+      { title: 'Learn 3 new vocabulary words', sub: 'Complete vocab lessons', reward: '40 XP', done: false },
+      { title: 'Use the AI Tutor 5 times', sub: 'Get grammar corrections', reward: '30 XP', done: false },
+      { title: 'Achieve a 90%+ quiz score', sub: 'Any quiz, any type', reward: '100 XP', done: false },
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = App.state;
+      document.getElementById('p-xp').textContent = s.xp.toLocaleString();
+      document.getElementById('p-coins').textContent = s.coins;
+      document.getElementById('p-streak').textContent = s.streak;
+      document.getElementById('p-badges').textContent = s.badges.length;
+
+      const lvl = Math.floor(s.xp / 200) + 1;
+      const xpInLvl = s.xp % 200;
+      document.getElementById('xp-next').textContent = `${200 - xpInLvl} XP to Level ${lvl + 1}`;
+      document.getElementById('xp-fill').style.width = (xpInLvl / 200 * 100) + '%';
+
+      // Badges
+      const bg = document.getElementById('badges-grid');
+      bg.innerHTML = ALL_BADGES.map(b => {
+        const earned = s.badges.includes(b.id);
+        return `<div class="badge-card ${earned ? '' : 'locked'}">
+          <span class="badge-icon">${b.icon}</span>
+          <div class="badge-name">${b.name}</div>
+          <div class="badge-desc">${earned ? '✅ Earned' : b.desc}</div>
+        </div>`;
+      }).join('');
+
+      // Leaderboard
+      LEADERBOARD[3].xp = s.xp;
+      const sorted = [...LEADERBOARD].sort((a, b) => b.xp - a.xp);
+      const lb = document.getElementById('lb-card');
+      const rankIcons = ['🥇', '🥈', '🥉'];
+      lb.innerHTML = sorted.map((u, i) => {
+        const isMe = u.name === 'You';
+        const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
+        return `<div class="lb-row ${isMe ? 'me' : ''}">
+          <div class="lb-rank ${rankClass}">${i < 3 ? rankIcons[i] : '#' + (i+1)}</div>
+          <div class="lb-avatar" style="background:${u.bg}">${u.emoji}</div>
+          <div class="lb-name">${isMe ? '⭐ ' + u.name : u.name}</div>
+          <div class="lb-xp">${u.xp.toLocaleString()} XP</div>
+        </div>`;
+      }).join('');
+
+      // Challenges
+      const ch = document.getElementById('challenges');
+      ch.innerHTML = DAILY_CH.map(c => `
+        <div class="ch-item">
+          <div class="ch-check ${c.done ? 'done' : ''}">${c.done ? '✓' : ''}</div>
+          <div class="ch-info"><div class="ch-title">${c.title}</div><div class="ch-sub">${c.sub}</div></div>
+          <div class="ch-reward">${c.reward}</div>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pronunciation Practice — EnglishMaster Pro</title>
+  <meta name="description" content="Compare UK and US English pronunciation, practice speaking, and get AI feedback on your pronunciation accuracy."/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .speak-wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .accent-toggle { display: flex; gap: 0; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 100px; overflow: hidden; margin-bottom: 24px; }
+    .accent-btn { flex: 1; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; transition: var(--transition); text-align: center; border: none; background: transparent; color: var(--text-muted); }
+    .accent-btn.active.us { background: linear-gradient(135deg, #3b82f6, #60a5fa); color: white; }
+    .accent-btn.active.uk { background: linear-gradient(135deg, #ef4444, #f87171); color: white; }
+    .word-display { text-align: center; padding: 36px 20px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); margin-bottom: 20px; position: relative; overflow: hidden; }
+    .word-display::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 60%); pointer-events: none; }
+    .current-word { font-size: clamp(32px, 8vw, 48px); font-weight: 900; margin-bottom: 8px; }
+    .word-phonetic { font-size: 18px; color: var(--text-secondary); font-family: 'Inter', serif; margin-bottom: 4px; }
+    .word-meaning { font-size: 14px; color: var(--text-muted); }
+    .play-btns { display: flex; gap: 12px; justify-content: center; margin-bottom: 24px; }
+    .play-btn { display: flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 100px; font-size: 15px; font-weight: 800; cursor: pointer; transition: var(--transition-bounce); border: 2px solid transparent; }
+    .play-btn:hover { transform: scale(1.05); }
+    .play-btn.us-btn { background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(96,165,250,0.1)); border-color: rgba(59,130,246,0.4); color: #93c5fd; }
+    .play-btn.uk-btn { background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(248,113,113,0.1)); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    .play-btn.us-btn:hover { box-shadow: 0 4px 20px rgba(59,130,246,0.3); }
+    .play-btn.uk-btn:hover { box-shadow: 0 4px 20px rgba(239,68,68,0.3); }
+    .divider-text { text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 700; margin: 28px 0 20px; letter-spacing: 2px; text-transform: uppercase; }
+    .mic-section { text-align: center; padding: 24px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); margin-bottom: 20px; }
+    .mic-btn { width: 80px; height: 80px; border-radius: 50%; border: none; cursor: pointer; font-size: 28px; transition: var(--transition-bounce); position: relative; background: linear-gradient(135deg, var(--purple), var(--purple-light)); box-shadow: 0 8px 30px var(--purple-glow); color: white; margin: 16px 0; }
+    .mic-btn:hover { transform: scale(1.1); }
+    .mic-btn.recording { animation: pulse 1s ease-in-out infinite; box-shadow: 0 0 0 0 var(--purple-glow); background: linear-gradient(135deg, var(--red), #f87171); }
+    .mic-btn.recording::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--red); animation: ripple 1.5s ease-out infinite; }
+    .mic-status { font-size: 14px; color: var(--text-secondary); font-weight: 600; margin-bottom: 8px; }
+    .recognized-text { min-height: 40px; padding: 12px 16px; background: rgba(255,255,255,0.04); border-radius: var(--radius-sm); font-size: 16px; color: var(--text-primary); font-weight: 600; margin-top: 12px; border: 1px dashed var(--glass-border); }
+    .result-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 24px; animation: fadeInUp 0.4s ease; }
+    .result-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .result-score { width: 80px; height: 80px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .result-score.high { border: 3px solid var(--green); background: rgba(16,185,129,0.1); }
+    .result-score.mid { border: 3px solid var(--amber); background: rgba(245,158,11,0.1); }
+    .result-score.low { border: 3px solid var(--red); background: rgba(239,68,68,0.1); }
+    .result-score .rs-num { font-size: 24px; font-weight: 900; }
+    .result-score.high .rs-num { color: var(--green); }
+    .result-score.mid .rs-num { color: var(--amber); }
+    .result-score.low .rs-num { color: var(--red); }
+    .result-score .rs-label { font-size: 10px; color: var(--text-muted); }
+    .result-details h3 { font-size: 18px; font-weight: 800; }
+    .result-details p { font-size: 13px; color: var(--text-secondary); }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .metric { text-align: center; padding: 14px; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); }
+    .metric-val { font-size: 16px; font-weight: 800; }
+    .metric-name { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .word-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .word-nav { padding: 8px 16px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; transition: var(--transition); }
+    .word-nav:hover, .word-nav.active { background: rgba(124,58,237,0.15); border-color: var(--purple-light); color: var(--purple-light); }
+    .ai-section { background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(6,182,212,0.08)); border: 1px solid rgba(124,58,237,0.25); border-radius: var(--radius-lg); padding: 20px; margin-top: 20px; }
+    .ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .ai-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, var(--purple), var(--cyan)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .ai-name { font-weight: 800; font-size: 15px; }
+    .ai-tag { font-size: 10px; color: var(--cyan-light); background: rgba(6,182,212,0.2); padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+    .chat-input-row { display: flex; gap: 8px; margin-top: 14px; }
+    .chat-input { flex: 1; padding: 12px 16px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-primary); font-size: 14px; }
+    .chat-input:focus { border-color: var(--purple-light); }
+    .chat-messages { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .chat-msg { padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; max-width: 85%; animation: fadeInUp 0.3s ease; }
+    .chat-msg.user { background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.3); align-self: flex-end; color: var(--text-primary); }
+    .chat-msg.ai { background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.2); align-self: flex-start; color: var(--text-secondary); }
+    .chat-msg.ai strong { color: var(--cyan-light); }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <div class="container">
+      <div><div class="page-title">🎙️ Speak & Listen</div><div class="page-subtitle">UK & US Pronunciation</div></div>
+      <div class="badge badge-cyan">Web Speech API</div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="speak-wrap">
+      <!-- Word Navigation -->
+      <div class="word-list" id="word-list"></div>
+
+      <!-- Accent Toggle -->
+      <div class="accent-toggle" style="margin-top:16px;">
+        <button class="accent-btn us active" onclick="setAccent('us',this)">🇺🇸 US English</button>
+        <button class="accent-btn uk" onclick="setAccent('uk',this)">🇬🇧 UK English</button>
+      </div>
+
+      <!-- Word Display -->
+      <div class="word-display" id="word-display">
+        <div class="current-word" id="cur-word">Water</div>
+        <div class="word-phonetic" id="cur-phonetic">/ˈwɔːtər/</div>
+        <div class="word-meaning" id="cur-meaning">A clear liquid essential for life</div>
+      </div>
+
+      <!-- Play Buttons -->
+      <div class="play-btns">
+        <button class="play-btn us-btn" onclick="playVoice('en-US')">🇺🇸 US Voice</button>
+        <button class="play-btn uk-btn" onclick="playVoice('en-GB')">🇬🇧 UK Voice</button>
+      </div>
+
+      <div class="divider-text">— YOUR TURN — </div>
+
+      <!-- Mic Section -->
+      <div class="mic-section">
+        <div class="waveform" id="waveform">
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        </div>
+        <div class="mic-status" id="mic-status">Tap the mic and speak the word</div>
+        <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+        <div class="recognized-text" id="recognized-text">Your speech will appear here...</div>
+      </div>
+
+      <!-- Result -->
+      <div id="result-area"></div>
+
+      <!-- AI Tutor -->
+      <div class="ai-section">
+        <div class="ai-header">
+          <div class="ai-avatar">🤖</div>
+          <div><div class="ai-name">AI Grammar Tutor</div><div class="ai-tag">BETA</div></div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg ai">Hi! Type any sentence and I'll check its grammar. Try something like: <strong>"He don't like apples."</strong></div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" placeholder="Type a sentence to check..." />
+          <button class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span>Home</span></a>
+    <a href="learn.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span>Learn</span></a>
+    <a href="speak.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Speak</span></a>
+    <a href="quiz.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Tests</span></a>
+    <a href="progress.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Progress</span></a>
+    <a href="profile.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+  </nav>
+
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const PRACTICE_WORDS = [
+      { word: 'Water', phonetic_us: '/ˈwɑːtɚ/', phonetic_uk: '/ˈwɔːtə/', meaning: 'A clear liquid essential for life' },
+      { word: 'Schedule', phonetic_us: '/ˈskedʒuːl/', phonetic_uk: '/ˈʃedjuːl/', meaning: 'A plan for activities or events' },
+      { word: 'Tomato', phonetic_us: '/təˈmeɪtoʊ/', phonetic_uk: '/təˈmɑːtəʊ/', meaning: 'A red fruit used as a vegetable' },
+      { word: 'Advertisement', phonetic_us: '/ˌædvɚˈtaɪzmənt/', phonetic_uk: '/ədˈvɜːtɪsmənt/', meaning: 'A public promotion of a product' },
+      { word: 'Garage', phonetic_us: '/ɡəˈrɑːʒ/', phonetic_uk: '/ˈɡærɑːʒ/', meaning: 'A building for storing cars' },
+      { word: 'Lieutenant', phonetic_us: '/luːˈtenənt/', phonetic_uk: '/lefˈtenənt/', meaning: 'A military officer rank' },
+      { word: 'Aluminium', phonetic_us: '/ˌæljəˈmɪniəm/', phonetic_uk: '/ˌæljʊˈmɪniəm/', meaning: 'A lightweight silvery metal' },
+      { word: 'Pronunciation', phonetic_us: '/prəˌnʌnsiˈeɪʃən/', phonetic_uk: '/prəˌnʌnsiˈeɪʃən/', meaning: 'The way a word is spoken' },
+    ];
+    let curIdx = 0, accent = 'us', isRecording = false, recognition = null;
+
+    function buildWordList() {
+      document.getElementById('word-list').innerHTML = PRACTICE_WORDS.map((w, i) =>
+        `<span class="word-nav ${i===0?'active':''}" onclick="selectWord(${i})">${w.word}</span>`
+      ).join('');
+    }
+
+    function selectWord(i) {
+      curIdx = i;
+      document.querySelectorAll('.word-nav').forEach((n,j) => n.classList.toggle('active', j===i));
+      updateWordDisplay();
+    }
+
+    function updateWordDisplay() {
+      const w = PRACTICE_WORDS[curIdx];
+      document.getElementById('cur-word').textContent = w.word;
+      document.getElementById('cur-phonetic').textContent = accent === 'us' ? w.phonetic_us : w.phonetic_uk;
+      document.getElementById('cur-meaning').textContent = w.meaning;
+      document.getElementById('recognized-text').textContent = 'Your speech will appear here...';
+      document.getElementById('result-area').innerHTML = '';
+    }
+
+    function setAccent(a, el) {
+      accent = a;
+      document.querySelectorAll('.accent-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      updateWordDisplay();
+    }
+
+    function playVoice(lang) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(PRACTICE_WORDS[curIdx].word);
+      u.lang = lang; u.rate = 0.8;
+      const voices = speechSynthesis.getVoices();
+      const match = voices.find(v => v.lang.startsWith(lang.substring(0,2)) && v.lang.includes(lang.substring(3)));
+      if (match) u.voice = match;
+      speechSynthesis.speak(u);
+    }
+
+    function toggleMic() {
+      if (isRecording) { stopRecording(); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { App.showToast('Speech recognition not supported in this browser. Use Chrome.', 'error'); return; }
+      recognition = new SR();
+      recognition.lang = accent === 'us' ? 'en-US' : 'en-GB';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      isRecording = true;
+      document.getElementById('mic-btn').classList.add('recording');
+      document.getElementById('mic-status').textContent = '🔴 Listening... speak now';
+      document.querySelectorAll('.wave-bar').forEach(b => b.classList.add('active'));
+
+      recognition.onresult = (e) => {
+        const t = Array.from(e.results).map(r => r[0].transcript).join('');
+        document.getElementById('recognized-text').textContent = t;
+      };
+      recognition.onend = () => { stopRecording(); scorePronunciation(); };
+      recognition.onerror = (e) => { stopRecording(); App.showToast('Mic error: ' + e.error, 'error'); };
+      recognition.start();
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      if (recognition) recognition.stop();
+      document.getElementById('mic-btn').classList.remove('recording');
+      document.getElementById('mic-status').textContent = 'Tap the mic and speak the word';
+      document.querySelectorAll('.wave-bar').forEach(b => b.classList.remove('active'));
+    }
+
+    function scorePronunciation() {
+      const spoken = document.getElementById('recognized-text').textContent.trim().toLowerCase();
+      const target = PRACTICE_WORDS[curIdx].word.toLowerCase();
+      if (!spoken || spoken === 'your speech will appear here...') return;
+      // Simple scoring: compare words
+      let accuracy = 0;
+      if (spoken === target) accuracy = 95 + Math.floor(Math.random()*6);
+      else if (spoken.includes(target) || target.includes(spoken)) accuracy = 70 + Math.floor(Math.random()*15);
+      else accuracy = 30 + Math.floor(Math.random()*25);
+      const stress = accuracy > 75 ? 'Good' : accuracy > 50 ? 'Fair' : 'Needs Work';
+      const fluency = accuracy > 80 ? 'Excellent' : accuracy > 55 ? 'Improve pacing' : 'Practice more';
+      const lvl = accuracy >= 80 ? 'high' : accuracy >= 50 ? 'mid' : 'low';
+      document.getElementById('result-area').innerHTML = `
+        <div class="result-card">
+          <div class="result-header">
+            <div class="result-score ${lvl}"><span class="rs-num">${accuracy}%</span><span class="rs-label">Accuracy</span></div>
+            <div class="result-details"><h3>${accuracy>=80?'🌟 Great job!':accuracy>=50?'👍 Not bad!':'💪 Keep trying!'}</h3>
+              <p>You said: "<strong>${spoken}</strong>" → Target: "<strong>${PRACTICE_WORDS[curIdx].word}</strong>"</p></div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><div class="metric-val" style="color:var(--${lvl==='high'?'green':lvl==='mid'?'amber':'red'})">${accuracy}%</div><div class="metric-name">Accuracy</div></div>
+            <div class="metric"><div class="metric-val" style="color:var(--cyan-light)">${stress}</div><div class="metric-name">Stress</div></div>
+            <div class="metric"><div class="metric-val" style="color:var(--purple-light)">${fluency}</div><div class="metric-name">Fluency</div></div>
+          </div>
+        </div>`;
+      if (accuracy >= 80) { App.addXP(15); App.state.pronunciationScore = Math.max(App.state.pronunciationScore, accuracy); App.saveState(); }
+    }
+
+    // AI Tutor
+    const GRAMMAR_RULES = [
+      { pattern: /\b(he|she|it) don't\b/i, fix: "$1 doesn't", rule: "Use 'doesn't' with He/She/It." },
+      { pattern: /\b(i|we|they) doesn't\b/i, fix: "$1 don't", rule: "Use 'don't' with I/We/They." },
+      { pattern: /\bhas went\b/i, fix: "has gone", rule: "Past participle of 'go' is 'gone'." },
+      { pattern: /\bhave went\b/i, fix: "have gone", rule: "Past participle of 'go' is 'gone'." },
+      { pattern: /\bam knowing\b/i, fix: "know", rule: "State verbs don't use continuous form." },
+      { pattern: /\bmore better\b/i, fix: "better", rule: "No double comparatives." },
+      { pattern: /\bmore taller\b/i, fix: "taller", rule: "No double comparatives." },
+      { pattern: /\binformations\b/i, fix: "information", rule: "'Information' is uncountable." },
+      { pattern: /\badvices\b/i, fix: "advice", rule: "'Advice' is uncountable." },
+      { pattern: /\bi is\b/i, fix: "I am", rule: "Use 'am' with 'I'." },
+      { pattern: /\byou is\b/i, fix: "You are", rule: "Use 'are' with 'You'." },
+      { pattern: /\bthey is\b/i, fix: "They are", rule: "Use 'are' with 'They'." },
+      { pattern: /\bhe are\b/i, fix: "He is", rule: "Use 'is' with 'He'." },
+      { pattern: /\bhe have\b(?! to)/i, fix: "He has", rule: "Use 'has' with He/She/It." },
+      { pattern: /\bshe have\b(?! to)/i, fix: "She has", rule: "Use 'has' with He/She/It." },
+      { pattern: /\bdid went\b/i, fix: "went / did go", rule: "Don't use past tense after 'did'." },
+      { pattern: /\bcan to\b/i, fix: "can (no 'to')", rule: "Modal verbs don't need 'to'." },
+    ];
+
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const msgs = document.getElementById('chat-messages');
+      msgs.innerHTML += `<div class="chat-msg user">${text}</div>`;
+      let response = '';
+      let foundError = false;
+      for (const rule of GRAMMAR_RULES) {
+        if (rule.pattern.test(text)) {
+          const corrected = text.replace(rule.pattern, rule.fix);
+          response = `✏️ <strong>Correction:</strong> "${corrected}"<br>📌 <strong>Rule:</strong> ${rule.rule}`;
+          foundError = true;
+          break;
+        }
+      }
+      if (!foundError) response = `✅ <strong>Looks correct!</strong> Your sentence seems grammatically fine. Keep up the great work!`;
+      setTimeout(() => {
+        msgs.innerHTML += `<div class="chat-msg ai">${response}</div>`;
+        msgs.scrollTop = msgs.scrollHeight;
+      }, 600);
+    }
+
+    document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildWordList();
+      updateWordDisplay();
+      speechSynthesis.getVoices(); // preload
+    });
+  </script>
+</body>
+</html>

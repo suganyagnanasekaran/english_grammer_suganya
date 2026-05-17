@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Progress Dashboard — EnglishMaster Pro</title>
+  <meta name="description" content="Track your daily streak, grammar and pronunciation scores, vocabulary growth, and level progress."/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <style>
+    .dash-wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .streak-card { background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(234,88,12,0.1)); border: 1px solid rgba(245,158,11,0.3); border-radius: var(--radius-lg); padding: 24px; text-align: center; margin-bottom: 16px; }
+    .streak-num { font-size: 54px; font-weight: 900; color: var(--amber); text-shadow: 0 0 30px var(--amber-glow); line-height: 1; }
+    .streak-label { font-size: 16px; color: #fbbf24; font-weight: 700; margin-top: 4px; }
+    .streak-cal { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+    .cal-day { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+    .cal-day.done { background: rgba(245,158,11,0.3); color: var(--amber); }
+    .cal-day.today { background: var(--amber); color: var(--bg-primary); }
+    .cal-day.future { background: var(--glass); color: var(--text-muted); }
+    .scores-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .score-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 16px; text-align: center; transition: var(--transition-bounce); }
+    .score-card:hover { transform: translateY(-3px); }
+    .sc-icon { font-size: 24px; margin-bottom: 6px; }
+    .sc-val { font-size: 28px; font-weight: 900; }
+    .sc-label { font-size: 11px; color: var(--text-secondary); margin-top: 2px; font-weight: 600; }
+    .sc-bar { height: 4px; background: var(--glass-strong); border-radius: 100px; margin-top: 8px; overflow: hidden; }
+    .sc-fill { height: 100%; border-radius: 100px; }
+    .chart-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+    .chart-title { font-size: 16px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .chart-wrap { position: relative; height: 220px; }
+    .areas-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+    .area-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--glass-border); }
+    .area-row:last-child { border-bottom: none; }
+    .area-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .area-info { flex: 1; }
+    .area-name { font-size: 14px; font-weight: 700; }
+    .area-score { font-size: 12px; color: var(--text-muted); }
+    .area-pct { font-size: 15px; font-weight: 800; min-width: 42px; text-align: right; }
+    .level-timeline { display: flex; align-items: center; gap: 0; margin-bottom: 16px; padding: 0 8px; }
+    .lt-node { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; z-index: 1; }
+    .lt-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; border: 2px solid; }
+    .lt-dot.done { background: var(--green); border-color: var(--green); color: white; }
+    .lt-dot.current { background: var(--purple); border-color: var(--purple-light); color: white; box-shadow: 0 0 16px var(--purple-glow); }
+    .lt-dot.locked { background: var(--glass); border-color: var(--glass-border); color: var(--text-muted); }
+    .lt-label { font-size: 11px; font-weight: 700; }
+    .lt-line { flex: 1; height: 3px; border-radius: 4px; }
+    .lt-line.done-line { background: var(--green); }
+    .lt-line.active-line { background: linear-gradient(90deg, var(--green), var(--purple)); }
+    .lt-line.locked-line { background: var(--glass-strong); }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <div class="container">
+      <div><div class="page-title">📊 Progress</div><div class="page-subtitle">Your learning dashboard</div></div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="dash-wrap">
+
+      <!-- Streak -->
+      <div class="streak-card animate-on-load">
+        <div class="streak-num" id="streak-val">7</div>
+        <div class="streak-label">🔥 Day Streak</div>
+        <div class="streak-cal" id="streak-cal"></div>
+      </div>
+
+      <!-- Level Timeline -->
+      <div class="section-title" style="margin-top:8px;">Level Progress</div>
+      <div class="level-timeline animate-on-load">
+        <div class="lt-node"><div class="lt-dot done">✓</div><div class="lt-label" style="color:var(--green)">Beginner</div></div>
+        <div class="lt-line done-line"></div>
+        <div class="lt-node"><div class="lt-dot current">▸</div><div class="lt-label" style="color:var(--purple-light)">Intermediate</div></div>
+        <div class="lt-line active-line"></div>
+        <div class="lt-node"><div class="lt-dot locked">🔒</div><div class="lt-label" style="color:var(--text-muted)">Expert</div></div>
+      </div>
+
+      <!-- Scores -->
+      <div class="scores-grid animate-on-load">
+        <div class="score-card">
+          <div class="sc-icon">📝</div>
+          <div class="sc-val" style="color:var(--purple-light)" id="grammar-score">72</div>
+          <div class="sc-label">Grammar</div>
+          <div class="sc-bar"><div class="sc-fill" style="width:72%;background:var(--purple)"></div></div>
+        </div>
+        <div class="score-card">
+          <div class="sc-icon">🎙️</div>
+          <div class="sc-val" style="color:var(--cyan-light)" id="pronun-score">65</div>
+          <div class="sc-label">Pronunciation</div>
+          <div class="sc-bar"><div class="sc-fill" style="width:65%;background:var(--cyan)"></div></div>
+        </div>
+        <div class="score-card">
+          <div class="sc-icon">📚</div>
+          <div class="sc-val" style="color:var(--amber)" id="vocab-score">58</div>
+          <div class="sc-label">Vocabulary</div>
+          <div class="sc-bar"><div class="sc-fill" style="width:58%;background:var(--amber)"></div></div>
+        </div>
+      </div>
+
+      <!-- Weekly Chart -->
+      <div class="chart-card animate-on-load">
+        <div class="chart-title">📈 Weekly Progress</div>
+        <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+      </div>
+
+      <!-- Strong/Weak Areas -->
+      <div class="areas-card animate-on-load">
+        <div class="chart-title">🎯 Topic Strengths</div>
+        <div id="areas-list"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid animate-on-load" style="margin-bottom:16px;">
+        <div class="stat-box"><div class="stat-value purple" id="total-lessons">4</div><div class="stat-label">Lessons Done</div></div>
+        <div class="stat-box"><div class="stat-value cyan" id="total-quizzes">14</div><div class="stat-label">Quizzes Taken</div></div>
+        <div class="stat-box"><div class="stat-value amber" id="total-xp">1,240</div><div class="stat-label">Total XP</div></div>
+        <div class="stat-box"><div class="stat-value green" id="total-coins">380</div><div class="stat-label">Coins</div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span>Home</span></a>
+    <a href="learn.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span>Learn</span></a>
+    <a href="speak.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Speak</span></a>
+    <a href="quiz.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Tests</span></a>
+    <a href="progress.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Progress</span></a>
+    <a href="profile.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+  </nav>
+
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = App.state;
+      document.getElementById('streak-val').textContent = s.streak;
+      document.getElementById('grammar-score').textContent = s.grammarScore;
+      document.getElementById('pronun-score').textContent = s.pronunciationScore;
+      document.getElementById('vocab-score').textContent = s.vocabularyScore;
+      document.getElementById('total-lessons').textContent = s.completedLessons.length;
+      document.getElementById('total-quizzes').textContent = s.completedQuizzes;
+      document.getElementById('total-xp').textContent = s.xp.toLocaleString();
+      document.getElementById('total-coins').textContent = s.coins;
+
+      // Streak calendar
+      const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      const todayIdx = new Date().getDay();
+      const cal = document.getElementById('streak-cal');
+      days.forEach((d, i) => {
+        const adj = (i + 1) % 7;
+        const cls = adj < todayIdx ? 'done' : adj === todayIdx ? 'today' : 'future';
+        cal.innerHTML += `<div class="cal-day ${cls}">${d[0]}</div>`;
+      });
+
+      // Score bars
+      document.querySelector('.sc-fill[style*="72%"]').style.width = s.grammarScore + '%';
+      document.querySelector('.sc-fill[style*="65%"]').style.width = s.pronunciationScore + '%';
+      document.querySelector('.sc-fill[style*="58%"]').style.width = s.vocabularyScore + '%';
+
+      // Topic Strengths
+      const topics = [
+        { icon: '⏱️', name: 'Tenses', score: 85, color: 'var(--green)', bg: 'rgba(16,185,129,0.15)' },
+        { icon: '📝', name: 'Articles', score: 78, color: 'var(--cyan-light)', bg: 'rgba(6,182,212,0.15)' },
+        { icon: '🔗', name: 'Prepositions', score: 62, color: 'var(--amber)', bg: 'rgba(245,158,11,0.15)' },
+        { icon: '🔄', name: 'Active/Passive', score: 55, color: 'var(--amber)', bg: 'rgba(245,158,11,0.15)' },
+        { icon: '🔤', name: 'Synonyms', score: 45, color: 'var(--red)', bg: 'rgba(239,68,68,0.15)' },
+        { icon: '✍️', name: 'Sentences', score: 70, color: 'var(--purple-light)', bg: 'rgba(124,58,237,0.15)' },
+        { icon: '📚', name: 'Vocabulary', score: 58, color: 'var(--amber)', bg: 'rgba(245,158,11,0.15)' },
+        { icon: '❗', name: 'Punctuation', score: 40, color: 'var(--red)', bg: 'rgba(239,68,68,0.15)' },
+      ];
+      const al = document.getElementById('areas-list');
+      topics.sort((a, b) => b.score - a.score);
+      al.innerHTML = topics.map(t => `
+        <div class="area-row">
+          <div class="area-icon" style="background:${t.bg}">${t.icon}</div>
+          <div class="area-info">
+            <div class="area-name">${t.name}</div>
+            <div class="sc-bar" style="margin-top:4px"><div class="sc-fill" style="width:${t.score}%;background:${t.color}"></div></div>
+          </div>
+          <div class="area-pct" style="color:${t.color}">${t.score}%</div>
+        </div>
+      `).join('');
+
+      // Chart
+      const ctx = document.getElementById('weeklyChart').getContext('2d');
+      const gradient1 = ctx.createLinearGradient(0, 0, 0, 220);
+      gradient1.addColorStop(0, 'rgba(124, 58, 237, 0.4)');
+      gradient1.addColorStop(1, 'rgba(124, 58, 237, 0)');
+      const gradient2 = ctx.createLinearGradient(0, 0, 0, 220);
+      gradient2.addColorStop(0, 'rgba(6, 182, 212, 0.3)');
+      gradient2.addColorStop(1, 'rgba(6, 182, 212, 0)');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [
+            { label: 'Grammar', data: [60, 65, 62, 70, 68, 72, s.grammarScore], borderColor: '#a855f7', backgroundColor: gradient1, fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#a855f7' },
+            { label: 'Pronunciation', data: [50, 52, 55, 58, 60, 63, s.pronunciationScore], borderColor: '#22d3ee', backgroundColor: gradient2, fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: '#22d3ee' },
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, ticks: { color: '#475569', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#475569', font: { size: 11 } }, grid: { display: false } } },
+          plugins: { legend: { labels: { color: '#94a3b8', usePointStyle: true, pointStyle: 'circle', padding: 16, font: { size: 12, weight: '600' } } } },
+          interaction: { intersect: false, mode: 'index' }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

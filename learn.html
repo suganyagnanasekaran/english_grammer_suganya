@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Learn Grammar — EnglishMaster Pro</title>
+  <meta name="description" content="Learn English grammar topic by topic with short lessons, examples, and mini quizzes at Beginner, Intermediate and Expert levels."/>
+  <link rel="stylesheet" href="css/styles.css"/>
+  <style>
+    .learn-layout { display: flex; gap: 0; min-height: calc(100vh - 70px); }
+    .sidebar { width: 220px; flex-shrink: 0; border-right: 1px solid var(--glass-border); padding: 16px 0; overflow-y: auto; background: rgba(10,10,20,0.6); }
+    .sidebar-topic { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; transition: var(--transition); border-left: 3px solid transparent; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+    .sidebar-topic:hover { background: var(--glass); color: var(--text-primary); }
+    .sidebar-topic.active { background: rgba(124,58,237,0.12); border-left-color: var(--purple-light); color: var(--purple-light); }
+    .sidebar-topic .topic-icon { font-size: 18px; }
+    .sidebar-topic .topic-done { margin-left: auto; font-size: 11px; color: var(--green); }
+    .main-content { flex: 1; padding: 20px 20px 20px; overflow-y: auto; max-width: 680px; }
+    .level-tabs { display: flex; gap: 6px; margin-bottom: 20px; }
+    .level-tab { padding: 8px 18px; border-radius: 100px; font-size: 13px; font-weight: 700; cursor: pointer; transition: var(--transition-bounce); border: 1px solid var(--glass-border); background: transparent; color: var(--text-muted); }
+    .level-tab.active.beginner { background: linear-gradient(135deg, #06b6d4, #22d3ee); color: var(--bg-primary); border-color: transparent; box-shadow: 0 4px 16px var(--cyan-glow); }
+    .level-tab.active.intermediate { background: linear-gradient(135deg, var(--purple), var(--purple-light)); color: white; border-color: transparent; box-shadow: 0 4px 16px var(--purple-glow); }
+    .level-tab.active.expert { background: linear-gradient(135deg, var(--pink), #f97316); color: white; border-color: transparent; box-shadow: 0 4px 16px var(--pink-glow); }
+    .level-tab:hover:not(.active) { background: var(--glass); color: var(--text-secondary); }
+    .lesson-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 16px; animation: fadeInUp 0.4s ease; }
+    .lesson-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+    .lesson-title { font-size: 20px; font-weight: 900; }
+    .lesson-badge { padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 700; }
+    .lesson-body { font-size: 15px; line-height: 1.8; color: var(--text-secondary); margin-bottom: 20px; }
+    .lesson-body strong { color: var(--text-primary); }
+    .lesson-body em { color: var(--cyan-light); font-style: normal; font-weight: 600; }
+    .examples-box { background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.2); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; }
+    .examples-box h4 { font-size: 12px; color: var(--purple-light); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+    .example-item { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--text-secondary); padding: 5px 0; }
+    .example-item::before { content: '→'; color: var(--purple-light); font-weight: 700; flex-shrink: 0; }
+    .tip-box { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.2); border-radius: var(--radius-sm); padding: 12px 16px; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--cyan-light); }
+    .tip-icon { font-size: 16px; flex-shrink: 0; }
+    .quiz-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 24px; animation: fadeInUp 0.4s ease; }
+    .quiz-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 16px; }
+    .quiz-question { font-size: 15px; color: var(--text-secondary); margin-bottom: 16px; padding: 14px; background: rgba(255,255,255,0.04); border-radius: var(--radius-sm); }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-option { padding: 13px 16px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; font-weight: 600; transition: var(--transition); text-align: left; }
+    .quiz-option:hover:not(:disabled) { background: rgba(124,58,237,0.12); border-color: var(--purple-light); color: var(--purple-light); }
+    .quiz-feedback { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; display: none; }
+    .quiz-feedback.show { display: block; animation: fadeInUp 0.3s ease; }
+    .quiz-feedback.correct { background: rgba(16,185,129,0.15); border: 1px solid var(--green); color: #34d399; }
+    .quiz-feedback.wrong { background: rgba(239,68,68,0.15); border: 1px solid var(--red); color: #f87171; }
+    .mobile-topic-btn { display: none; padding: 10px 16px; background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); cursor: pointer; font-weight: 700; font-size: 14px; margin-bottom: 16px; width: 100%; text-align: left; }
+    .complete-btn-wrap { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .sidebar.open { display: block; position: fixed; inset: 0; bottom: 70px; z-index: 90; width: 240px; background: var(--bg-secondary); }
+      .mobile-topic-btn { display: block; }
+      .main-content { padding: 16px; }
+      .lesson-card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <div class="container">
+      <div>
+        <div class="page-title">📚 Grammar Lessons</div>
+        <div class="page-subtitle" id="topic-subtitle">Select a topic to start learning</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div class="badge badge-purple" id="progress-badge">4/8 done</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="learn-layout">
+    <div class="sidebar" id="sidebar">
+      <div id="topic-list"></div>
+    </div>
+
+    <div class="main-content" id="main-content">
+      <button class="mobile-topic-btn" onclick="toggleSidebar()">📋 Choose Topic ›</button>
+
+      <!-- Level Tabs -->
+      <div class="level-tabs" id="level-tabs">
+        <button class="level-tab beginner" onclick="selectLevel('beginner',this)">🔵 Beginner</button>
+        <button class="level-tab intermediate active" onclick="selectLevel('intermediate',this)">🔷 Intermediate</button>
+        <button class="level-tab expert" onclick="selectLevel('expert',this)">💎 Expert</button>
+      </div>
+
+      <!-- Lesson Content -->
+      <div id="lesson-area">
+        <div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
+          <div style="font-size:48px;margin-bottom:12px">👈</div>
+          <div style="font-size:16px;font-weight:700;">Pick a topic from the left to start!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg><span>Home</span></a>
+    <a href="learn.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg><span>Learn</span></a>
+    <a href="speak.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Speak</span></a>
+    <a href="quiz.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>Tests</span></a>
+    <a href="progress.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Progress</span></a>
+    <a href="profile.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+  </nav>
+
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentTopic = null;
+    let currentLevel = 'intermediate';
+    let miniQuizIndex = 0;
+    let quizAnswered = false;
+
+    function buildSidebar() {
+      const list = document.getElementById('topic-list');
+      const completed = App.state.completedLessons || [];
+      list.innerHTML = TOPICS.map(t => `
+        <div class="sidebar-topic ${currentTopic === t.id ? 'active' : ''}" onclick="selectTopic('${t.id}')">
+          <span class="topic-icon">${t.icon}</span>
+          <span>${t.name}</span>
+          ${completed.includes(t.id + '-' + currentLevel) ? '<span class="topic-done">✓</span>' : ''}
+        </div>
+      `).join('');
+      document.getElementById('progress-badge').textContent = completed.length + '/24 done';
+    }
+
+    function selectTopic(id) {
+      currentTopic = id;
+      document.getElementById('topic-subtitle').textContent = TOPICS.find(t => t.id === id)?.name || '';
+      buildSidebar();
+      renderLesson();
+      closeSidebar();
+    }
+
+    function selectLevel(level, el) {
+      currentLevel = level;
+      document.querySelectorAll('.level-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      if (currentTopic) renderLesson();
+    }
+
+    function renderLesson() {
+      if (!currentTopic) return;
+      const data = LESSONS[currentTopic]?.[currentLevel];
+      if (!data) { document.getElementById('lesson-area').innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted)">No lesson for this level yet.</div>'; return; }
+      const levelColors = { beginner: 'cyan', intermediate: 'purple', expert: 'pink' };
+      const color = levelColors[currentLevel];
+      const quizQs = getTopicQuiz();
+      const q = quizQs[0];
+      document.getElementById('lesson-area').innerHTML = `
+        <div class="lesson-card">
+          <div class="lesson-header">
+            <div class="lesson-title">${data.title}</div>
+            <div class="lesson-badge badge badge-${color}">${currentLevel}</div>
+          </div>
+          <div class="lesson-body">${data.content}</div>
+          <div class="examples-box">
+            <h4>📌 Examples</h4>
+            ${data.examples.map(e => `<div class="example-item">${e}</div>`).join('')}
+          </div>
+          <div class="tip-box"><span class="tip-icon">💡</span><span>${data.tips}</span></div>
+          <div class="complete-btn-wrap">
+            <button class="btn btn-secondary btn-sm" onclick="speakLesson()">🔊 Listen</button>
+            <button class="btn btn-primary btn-sm" onclick="markComplete()">✅ Mark Complete</button>
+          </div>
+        </div>
+        ${q ? `
+        <div class="quiz-card">
+          <h3>🧪 Mini Quiz</h3>
+          <div class="quiz-question">${q.q}</div>
+          <div class="quiz-options">
+            ${q.options.map((opt, i) => `<button class="quiz-option" id="qopt-${i}" onclick="checkMini(${i}, ${q.answer})">${opt}</button>`).join('')}
+          </div>
+          <div class="quiz-feedback" id="mini-feedback"></div>
+        </div>` : ''}
+      `;
+      quizAnswered = false;
+    }
+
+    function getTopicQuiz() {
+      return QUIZ_QUESTIONS.mcq.filter((_, i) => i % 2 === (currentTopic === 'tenses' ? 0 : 1));
+    }
+
+    function checkMini(selected, correct) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const opts = document.querySelectorAll('.quiz-option');
+      opts.forEach(o => o.disabled = true);
+      const fb = document.getElementById('mini-feedback');
+      if (selected === correct) {
+        opts[selected].classList.add('answer-correct');
+        fb.className = 'quiz-feedback correct show';
+        fb.innerHTML = '✅ Correct! ' + (QUIZ_QUESTIONS.mcq.find((_, i) => i === 0)?.explanation || 'Well done!');
+        App.addXP(15);
+        App.showToast('+15 XP for correct answer! 🌟', 'success');
+      } else {
+        opts[selected].classList.add('answer-wrong');
+        opts[correct].classList.add('answer-correct');
+        fb.className = 'quiz-feedback wrong show';
+        fb.innerHTML = '❌ Not quite. ' + (QUIZ_QUESTIONS.mcq[0]?.explanation || 'Review the lesson.');
+      }
+    }
+
+    function markComplete() {
+      const key = currentTopic + '-' + currentLevel;
+      if (!App.state.completedLessons.includes(key)) {
+        App.state.completedLessons.push(key);
+        App.addXP(25);
+        App.saveState();
+        App.showToast('Lesson complete! +25 XP 🎉', 'success');
+        buildSidebar();
+        if (App.state.completedLessons.length % 5 === 0) launchConfetti();
+      } else {
+        App.showToast('Already completed!', 'info');
+      }
+    }
+
+    function speakLesson() {
+      const data = LESSONS[currentTopic]?.[currentLevel];
+      if (!data) return;
+      const text = data.examples.join('. ');
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US'; utter.rate = 0.85;
+      speechSynthesis.speak(utter);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { buildSidebar(); });
+  </script>
+</body>
+</html>
